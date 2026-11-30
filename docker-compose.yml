@@ -1,0 +1,90 @@
+version: "3.9"
+
+services:
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: frankenstein-lingua:latest
+    container_name: frankenstein-streamlit
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env.example
+    environment:
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8080
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    networks:
+      - lingua-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: frankenstein-lingua:latest
+    container_name: frankenstein-api
+    command:
+      - "uvicorn"
+      - "src.api.main:app"
+      - "--host=0.0.0.0"
+      - "--port=8000"
+      - "--workers=2"
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8080
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    networks:
+      - lingua-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: frankenstein-chromadb
+    ports:
+      - "8080:8000"
+    volumes:
+      - chromadb_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    networks:
+      - lingua-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  lingua-net:
+    driver: bridge
+
+volumes:
+  chromadb_data:
+    driver: local

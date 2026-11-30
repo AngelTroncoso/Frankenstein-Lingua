@@ -4,10 +4,13 @@
 
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Streamlit](https://img.shields.io/badge/streamlit-1.49+-red.svg)](https://streamlit.io)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg)](https://fastapi.tiangolo.com)
+[![Docker](https://img.shields.io/badge/docker-ready-2496ED.svg)](Dockerfile)
+[![CI](https://github.com/AngelTroncoso/Frankenstein-Lingua/actions/workflows/ci.yml/badge.svg)](https://github.com/AngelTroncoso/Frankenstein-Lingua/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-14%2F14%20passing-brightgreen.svg)](tests/)
 [![Patrones](https://img.shields.io/badge/patrones_bioacústicos-20-cyan.svg)](data/patrones.json)
-[![Deployment](https://img.shields.io/badge/deployment-Streamlit%20Cloud-ff4b4b.svg)](https://share.streamlit.io)
+[![Coverage](https://img.shields.io/badge/coverage-80%25+-yellow.svg)](htmlcov/)
 
 Un sistema de vanguardia inspirado en investigaciones como el **Project CETI** y publicaciones recientes en *Nature*, diseñado para decodificar, sintetizar y transpolar la comunicación de las especies con las capacidades cognitivas y comunicativas más cercanas al lenguaje: **Cetáceos, Primates no humanos, Córvidos/Psitácidos y Elefantes**.
 
@@ -25,6 +28,96 @@ Durante milenios, la humanidad sólo ha dialogado consigo misma. Hoy, la converg
 3. **Sintetiza audio bioacústico en tiempo real** en el navegador mediante la *Web Audio API*.
 4. **Rompe el paradigma antropocéntrico con el "Router Inter-Especies"**: traduce mensajes directamente de **Animal A ➔ Animal B** transponiendo el contenido semántico universal al canal biofísico del receptor.
 5. **Cose convergencias ("Modo Frankenstein")**: analiza cómo convergen los sistemas acústicos submarinos, sísmicos terrestres y aéreos.
+6. **Expone una REST API** para integración externa con autenticación JWT, rate-limiting y documentación OpenAPI.
+
+---
+
+## 🚀 Quick Start con Docker (3 comandos)
+
+```bash
+git clone https://github.com/AngelTroncoso/Frankenstein-Lingua.git
+cd Frankenstein-Lingua
+docker compose up -d
+```
+
+Servicios disponibles una vez levantados:
+
+| Servicio | URL |
+| :--- | :--- |
+| Streamlit UI | http://localhost:8501 |
+| FastAPI + Swagger | http://localhost:8000/docs |
+| ChromaDB API | http://localhost:8080 |
+
+Para detener todos los servicios:
+
+```bash
+docker compose down
+```
+
+---
+
+## 🔌 API Endpoints
+
+La API REST corre en `http://localhost:8000`. Documentación interactiva en `/docs` (Swagger UI) y `/redoc`.
+
+| Método | Ruta | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Health check del servicio |
+| `POST` | `/auth/token` | Obtiene JWT de acceso |
+| `POST` | `/api/v1/decode` | Decodifica una señal bioacústica |
+| `POST` | `/api/v1/translate` | Traduce entre dos especies (Router Inter-Especies) |
+| `POST` | `/api/v1/frankenstein` | Fusión multi-especie (Modo Frankenstein) |
+| `GET` | `/api/v1/patterns` | Lista los 20 patrones bioacústicos curados |
+| `POST` | `/api/v1/audio/analyze` | Analiza un archivo de audio cargado |
+
+Autenticación: Bearer JWT en el header `Authorization`.
+
+---
+
+## 🏗️ Arquitectura v2.0
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                     Frankenstein Lingua v2.0                        │
+│                                                                     │
+│   ┌─────────────────┐    ┌─────────────────┐    ┌───────────────┐  │
+│   │   Streamlit UI  │    │   FastAPI REST  │    │   ChromaDB    │  │
+│   │   :8501         │    │   :8000         │    │   :8080       │  │
+│   │                 │    │                 │    │               │  │
+│   │  Bio-Cybernetic │    │  /decode        │    │  Vector Store │  │
+│   │  Glassmorphism  │    │  /translate     │    │  20 patrones  │  │
+│   │  Web Audio API  │    │  /frankenstein  │    │  embeddings   │  │
+│   └────────┬────────┘    └────────┬────────┘    └───────┬───────┘  │
+│            │                      │                      │          │
+│            └──────────────────────┴──────────────────────┘          │
+│                              │                                      │
+│                    ┌─────────▼──────────┐                           │
+│                    │   LangGraph Agent  │                           │
+│                    │  Multi-LLM Router  │                           │
+│                    │ (OpenAI/Anthropic/ │                           │
+│                    │  Gemini/Mistral)   │                           │
+│                    └─────────┬──────────┘                           │
+│                              │                                      │
+│            ┌─────────────────┼──────────────────┐                  │
+│            │                 │                  │                  │
+│   ┌────────▼──────┐  ┌───────▼──────┐  ┌────────▼──────┐          │
+│   │  Audio Engine │  │  RAG Engine  │  │  Bioacoustics │          │
+│   │  (librosa)    │  │  (ChromaDB)  │  │  Metrics      │          │
+│   └───────────────┘  └──────────────┘  └───────────────┘          │
+│                                                                     │
+│   ─────────────────────── lingua-net (bridge) ──────────────────── │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Flujo del Router Inter-Especies:
+
+```
+[ Señal Especie A ] ──► [ Extracción Invariante Semántico ] ──► [ Transposición Biofísica ] ──► [ Canal Especie B ]
+(ej. Coda Cachalote)     (Intención, Valencia, Urgencia)         (Mapeo de Frecuencia/Canal)      (Silbido Delfín)
+                                                                            │
+                                                            [ Consola Web Audio API ]
+                                                            (Síntesis Sonora en Tiempo Real)
+```
 
 ---
 
@@ -37,35 +130,31 @@ Durante milenios, la humanidad sólo ha dialogado consigo misma. Hoy, la converg
 * Estimación de confianza empírica (0-100%), evidencia científica y disclaimers éticos.
 
 ### 2. 🎛️ Consola Bioacústica Neural (Web Audio API)
-* **Sintetizador Web Audio nativo** integrado en la interfaz de Streamlit (sin dependencias de backend pesadas como ffmpeg o librosa).
+* **Sintetizador Web Audio nativo** integrado en la interfaz de Streamlit.
 * Reproducción interactiva de:
   * **Cachalote:** Codas rítmicas de clics de cavidad nasal (*patrón 1+1+3*).
   * **Delfín:** Silbido firma con contorno de frecuencia modulada (*FM contour*).
   * **Elefante:** Zumbido sónico profundo simulando el rumble infrasónico de 20 Hz.
   * **Aves:** Ráfagas de notas sintácticas composicionales (*ABC-D*).
   * **Primates:** Secuencias rítmicas de *pant-hoots*.
-* **Espectrograma Dinámico:** Envolvente espectro-temporal interactiva (Frecuencia vs. Tiempo vs. Intensidad).
-* **Métricas de Teoría de la Información:**
-  * **Entropía de Shannon ($H$):** Medida en bits/símbolo.
-  * **Frecuencia Pico:** kHz o Hz dominantes.
-  * **Índice de Complejidad Sintáctica.**
+* **Espectrograma Dinámico:** Envolvente espectro-temporal interactiva.
+* **Métricas de Teoría de la Información:** Entropía de Shannon, Frecuencia Pico, Índice de Complejidad Sintáctica.
 
 ### 3. 🔀 Router Inter-Especies (Animal A ↔ Animal B)
-* **Traducción directa sin intermediación humana:**
-  * Selecciona especie emisora (ej. *Cachalote*) y especie receptora (ej. *Delfín* o *Elefante*).
-  * Extracción de **invariantes semánticos universales**: Intención comunicativa, valencia afectiva y nivel de urgencia.
-  * **Transposición de canal:** Adapta el mensaje al sistema nativo del receptor (ej. transpone una alerta de orcas de clics submarinos a un silbido firma ultrasónico en delfines o a un *rumble* sísmico podal en elefantes).
-  * Cálculo de inteligibilidad teórica y escucha del audio adaptado.
+* Traducción directa sin intermediación humana.
+* Extracción de **invariantes semánticos universales**: intención, valencia afectiva, urgencia.
+* **Transposición de canal** al sistema nativo del receptor.
+* Cálculo de inteligibilidad teórica y síntesis de audio adaptado.
 
 ### 4. ⚡ Modo Frankenstein (Fusión Multi-Especie)
 * Combina simultáneamente señales de 2 a 4 especies distintas.
-* Genera una síntesis inter-especie que identifica estructuras comunicativas compartidas.
-* Permite adjuntar imágenes o espectrogramas para contrastar compatibilidad visual y morfológica mediante modelos multimodales.
+* Genera síntesis inter-especie identificando estructuras comunicativas compartidas.
+* Soporte para imágenes y espectrogramas via modelos multimodales.
 
 ### 5. 🌌 UI Bio-Cybernetic Lab (Dark Glassmorphism)
-* Estética de laboratorio espacial con paleta de gradientes neón cian (`#00f2fe`), esmeralda y violeta.
+* Estética de laboratorio espacial con gradientes neón cian (`#00f2fe`), esmeralda y violeta.
 * Tarjetas translúcidas con efecto *glassmorphism* (`backdrop-filter: blur(14px)`).
-* Métricas numéricas con tipografía monoespaciada brillante (*JetBrains Mono*).
+* Métricas con tipografía monoespaciada brillante (*JetBrains Mono*).
 
 ---
 
@@ -90,131 +179,79 @@ El sistema incluye 20 patrones bioacústicos curados basados en papers de refere
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## 🗂️ Estructura del Proyecto
 
 ```
 frankenstein-lingua/
-├── app.py                    # UI principal Streamlit con Glassmorphism y Consola Bioacústica
-├── assets/
-│   └── ecosistema.svg         # Ilustración vectorial futurista de los 4 linajes animales
-├── agent/
-│   ├── __init__.py
-│   ├── frankenstein_agent.py # Motor orquestador: decodificación, LLM y Router Inter-Especies
-│   ├── bioacoustics.py       # Sintetizador Web Audio, espectrogramas y métricas de Shannon
-│   └── tools.py              # Herramientas determinísticas: buscar_patrones, evaluar_sensores
+├── Dockerfile                 # Multi-stage build (builder + runtime)
+├── docker-compose.yml         # Streamlit + FastAPI + ChromaDB
+├── Makefile                   # Targets: install, test, lint, run, docker-*
+├── requirements.txt           # Dependencias con versiones fijadas
+├── app.py                     # UI principal Streamlit con Glassmorphism
+├── config.py                  # Configuración central de la aplicación
+├── src/
+│   ├── api/                   # FastAPI REST API
+│   │   ├── main.py            # Aplicación FastAPI principal
+│   │   ├── models.py          # Modelos Pydantic
+│   │   ├── middleware/        # Rate-limiting, CORS, logging
+│   │   └── routes/            # Endpoints por dominio
+│   ├── agent/                 # Motor LangGraph multi-agente
+│   ├── audio/                 # Procesamiento de audio (librosa)
+│   ├── rag/                   # Retrieval con ChromaDB
+│   ├── models/                # Selectores y wrappers de LLMs
+│   └── utils/
+├── agent/                     # Agente legacy compatible
+│   ├── frankenstein_agent.py
+│   ├── bioacoustics.py
+│   └── tools.py
 ├── data/
-│   ├── patrones.json         # Base curada de 20 patrones bioacústicos de alta fidelidad
-│   └── sensores_ejemplo.csv  # Telemetría de ejemplo
-├── tests/
-│   ├── __init__.py
-│   ├── test_tools.py         # Tests de herramientas bioacústicas
-│   └── test_agent.py         # Tests de decodificación, Router y visión multimodal
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-### Flujo del Router Inter-Especies:
-
-```
-[ Señal Especie A ] ➔ [ Extracción Invariante Semántico ] ➔ [ Transposición Biofísica ] ➔ [ Canal Especie B ]
-(ej. Coda Cachalote)   (Intención, Valencia, Urgencia)       (Mapeo de Frecuencia/Canal)    (Silbido Delfín / Rumble Elefante)
-                                                                       │
-                                                       [ Consola Web Audio API ]
-                                                       (Síntesis Sonora en Tiempo Real)
+│   ├── patrones.json          # 20 patrones bioacústicos curados
+│   └── sensores_ejemplo.csv
+├── tests/                     # Suite de 14+ tests
+├── .github/
+│   └── workflows/ci.yml       # CI: lint + test + docker build
+├── .kiro/                     # Especificaciones Kiro IDE
+├── assets/
+└── docs/
 ```
 
 ---
 
-## ⚙️ Instalación y Uso Local
+## ⚙️ Instalación Local (sin Docker)
 
 ### Requisitos Previos
 * Python 3.11 o superior.
-* Navegador moderno con soporte para Web Audio API (Chrome, Firefox, Safari, Edge).
+* FFmpeg instalado en el sistema.
 
-### 1. Clonar el repositorio
 ```bash
 git clone https://github.com/AngelTroncoso/Frankenstein-Lingua.git
 cd Frankenstein-Lingua
-```
 
-### 2. Crear entorno virtual
-```bash
+# Crear entorno virtual
 python -m venv venv
+source venv/bin/activate      # Linux / macOS
+# venv\Scripts\activate       # Windows
 
-# Windows
-venv\Scripts\activate
+# Instalar dependencias
+make install
 
-# Linux / Mac
-source venv/bin/activate
-```
-
-### 3. Instalar FFmpeg (Requerido para procesamiento de audio)
-
-**Windows:**
-```bash
-# Opción 1: Usando Chocolatey (recomendado)
-choco install ffmpeg
-
-# Opción 2: Descarga manual
-# 1. Descargar desde https://ffmpeg.org/download.html#build-windows
-# 2. Extraer el archivo ZIP
-# 3. Agregar la carpeta bin\ al PATH del sistema
-```
-
-**Linux (Ubuntu/Debian):**
-```bash
-sudo apt update
-sudo apt install ffmpeg
-```
-
-**macOS:**
-```bash
-brew install ffmpeg
-```
-
-Verificar instalación:
-```bash
-ffmpeg -version
-```
-
-### 4. Instalar dependencias de Python
-```bash
-pip install -r requirements.txt
-```
-
-### 5. Configurar Pre-commit Hooks (Opcional, recomendado para desarrollo)
-```bash
-pip install pre-commit
-pre-commit install
-```
-
-Los hooks de pre-commit ejecutarán automáticamente `black`, `isort` y `flake8` antes de cada commit para mantener la calidad del código.
-
-### 6. Variables de entorno (Opcional para modo LLM)
-```bash
+# Copiar variables de entorno
 cp .env.example .env
 ```
-*Si no configuras ninguna API key, la aplicación corre de inmediato en **Modo Demo Científico**, utilizando los algoritmos bioacústicos y patrones determinísticos.*
 
-Para habilitar razonamiento con LLM en tiempo real:
-```env
-LLM_PROVIDER=openai
-OPENAI_API_KEY=tu-api-key-aqui
-OPENAI_MODEL=gpt-4o-mini
-```
+### Ejecutar con Makefile
 
-### 7. Iniciar la aplicación
 ```bash
-streamlit run app.py
+make run       # Lanza Streamlit en :8501
+make api       # Lanza FastAPI en :8000
+make test      # Ejecuta pytest con cobertura
+make lint      # Ejecuta ruff + black --check
+make format    # Aplica formato automáticamente
 ```
-Abre en tu navegador en `http://localhost:8501`.
 
 ---
 
 ## 🧪 Suite de Pruebas Automatizadas
-
-El proyecto cuenta con **14 tests unitarios y de integración** pasando al 100%:
 
 ```bash
 pytest -v
@@ -246,9 +283,9 @@ tests/test_tools.py::test_buscar_patrones_sin_coincidencias PASSED     [100%]
 * **0:00 - 0:20 | El Gancho:** Mostrar la interfaz bio-cibernética y contextualizar:
   > *"Presentamos Frankenstein Lingua: el primer agente bioacústico universal enfocado en decodificar las especies con proto-lenguaje y sintaxis (cetáceos, primates, córvidos y elefantes) inspirado en Project CETI."*
 * **0:20 - 0:50 | Decodificación y Audio:** Ir a **"Traducción Bioacústica"**, seleccionar el ejemplo de **Cachalote** y presionar **"▶ Reproducir Frecuencia"**.
-  > *"Aquí vemos la decodificación de una coda 1+1+3; el sistema no solo interpreta su significado, sino que calcula su Entropía de Shannon, muestra el espectrograma y sintetiza el audio acústico en tiempo real."*
+  > *"Aquí vemos la decodificación de una coda 1+1+3; el sistema calcula su Entropía de Shannon, muestra el espectrograma y sintetiza el audio acústico en tiempo real."*
 * **0:50 - 1:20 | El Router Inter-Especies:** Cambiar a la pestaña **"Router Inter-Especies"**, seleccionar *Cachalote ➔ Delfín* y presionar **"⚡ Transpolar Protocolo Comunicativo"**.
-  > *"Rompemos la barrera humano-animal: el Router extrae los invariantes semánticos universales (alerta por orcas) y los transpone a un silbido firma ultrasónico adaptado al canal auditivo del delfín."*
+  > *"Rompemos la barrera humano-animal: el Router extrae los invariantes semánticos universales y los transpone a un silbido firma adaptado al canal auditivo del delfín."*
 * **1:20 - 1:30 | Cierre:**
   > *"Una plataforma que combina IA de frontera y bioacústica para sentar las bases de la comunicación inter-especies y la conservación del planeta."*
 
@@ -258,13 +295,13 @@ tests/test_tools.py::test_buscar_patrones_sin_coincidencias PASSED     [100%]
 
 1. Conecta tu repositorio de GitHub en [share.streamlit.io](https://share.streamlit.io).
 2. Selecciona la rama `main` y el archivo principal `app.py`.
-3. En **Settings → Secrets**, agrega tus credenciales si deseas usar OpenAI o Mistral:
+3. En **Settings → Secrets**, agrega tus credenciales:
    ```toml
    LLM_PROVIDER = "openai"
    OPENAI_API_KEY = "sk-..."
    OPENAI_MODEL = "gpt-4o-mini"
    ```
-4. Despliega: el audio en tiempo real y el diseño visual funcionarán de forma nativa sin configurar servidores adicionales.
+4. Despliega: el audio en tiempo real y el diseño visual funcionarán de forma nativa.
 
 ---
 
