@@ -149,12 +149,49 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-### 3. Instalar dependencias
+### 3. Instalar FFmpeg (Requerido para procesamiento de audio)
+
+**Windows:**
+```bash
+# Opción 1: Usando Chocolatey (recomendado)
+choco install ffmpeg
+
+# Opción 2: Descarga manual
+# 1. Descargar desde https://ffmpeg.org/download.html#build-windows
+# 2. Extraer el archivo ZIP
+# 3. Agregar la carpeta bin\ al PATH del sistema
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt update
+sudo apt install ffmpeg
+```
+
+**macOS:**
+```bash
+brew install ffmpeg
+```
+
+Verificar instalación:
+```bash
+ffmpeg -version
+```
+
+### 4. Instalar dependencias de Python
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Variables de entorno (Opcional para modo LLM)
+### 5. Configurar Pre-commit Hooks (Opcional, recomendado para desarrollo)
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+Los hooks de pre-commit ejecutarán automáticamente `black`, `isort` y `flake8` antes de cada commit para mantener la calidad del código.
+
+### 6. Variables de entorno (Opcional para modo LLM)
 ```bash
 cp .env.example .env
 ```
@@ -167,7 +204,7 @@ OPENAI_API_KEY=tu-api-key-aqui
 OPENAI_MODEL=gpt-4o-mini
 ```
 
-### 5. Iniciar la aplicación
+### 7. Iniciar la aplicación
 ```bash
 streamlit run app.py
 ```

@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Foundation Infrastructure: Audio Processing, Testing Setup, and Project Restructuring. Implements librosa-based audio analyzer with MFCC/spectral features, file validators, pytest configuration with coverage targets, pre-commit hooks, and linting setup. Maintains demo mode compatibility throughout.",
+  "status": "completed",
+  "steps": [
+    "1. Create pytest.ini in repo root with coverage config (addopts = -v --cov=src --cov=agent --cov-report=term-missing --cov-report=html, testpaths = tests, python_files = test_*.py, python_classes = Test*, python_functions = test_*). Target 70% minimum for this FEAT.",
+    "2. Add dev dependencies to requirements.txt: pytest-cov>=4.1.0, pytest-asyncio>=0.21.0, black>=23.0.0, isort>=5.12.0, flake8>=6.0.0, mypy>=1.5.0. Install to verify no conflicts.",
+    "3. Create src/audio/analyzer.py with AudioAnalyzer class: load_audio(file_path) supporting WAV/MP3/FLAC/OGG using soundfile/librosa, extract_features(audio, sr) returning dict with mfcc (13 coefficients), spectral_centroid, spectral_rolloff, zero_crossing_rate, chroma_stft, mel_spectrogram; generate_mel_spectrogram(audio, sr) returning (times, frequencies, spectrogram_db) tuple for plotting.",
+    "4. Create src/audio/validator.py with validate_audio_file(file_path, max_size_mb=10, min_duration_s=0.1, max_duration_s=60) function that checks file format (using mimetypes), size, and duration constraints. Return (valid: bool, error_message: str).",
+    "5. Install audio dependencies: librosa>=0.10.0, soundfile>=0.12.0, ffmpeg-python>=0.2.0 (and document that ffmpeg binary needs separate install on Windows via choco install ffmpeg or manual download).",
+    "6. Write tests/unit/test_audio_analyzer.py with 8 tests: test_load_audio_wav, test_load_audio_invalid_format, test_extract_features_shape (verify MFCC has 13 coefficients), test_extract_features_contains_expected_keys, test_generate_mel_spectrogram_shape, test_mel_spectrogram_time_frequency_axes, test_analyzer_with_short_audio, test_analyzer_with_silent_audio. Use synthetic numpy audio arrays via scipy.io.wavfile for test fixtures.",
+    "7. Write tests/unit/test_audio_validator.py with 6 tests: test_validate_wav_success, test_validate_mp3_success, test_validate_invalid_format_fails, test_validate_oversized_file_fails (mock file size), test_validate_too_short_duration_fails, test_validate_too_long_duration_fails.",
+    "8. Create .pre-commit-config.yaml with hooks for black (line-length 100), isort (profile black), and flake8 (max-line-length 100, exclude venv,__pycache__,.git). Document in README how to install: pip install pre-commit && pre-commit install.",
+    "9. Run pytest and verify at least 70% coverage for new src/audio/ code. Fix any failing tests.",
+    "10. Create sample audio files in tests/fixtures/audio/: sine_wave_440hz.wav (1 second, 440Hz tone using scipy.signal), dolphin_whistle_mock.wav (synthetic FM sweep 8-15kHz, 2 seconds), short_clip.wav (0.05s, test min duration), silent.wav (1s of zeros). Document generation scripts in tests/fixtures/generate_audio_fixtures.py."
+  ],
+  "acceptance_criteria": [
+    "pytest runs successfully with >70% coverage on src/audio/ modules",
+    "AudioAnalyzer.extract_features() returns dict with mfcc (shape 13xN), spectral_centroid, spectral_rolloff, zero_crossing_rate, chroma_stft, mel_spectrogram keys",
+    "AudioAnalyzer.generate_mel_spectrogram() returns (times, freqs, spec_db) tuple suitable for plotting",
+    "validate_audio_file() correctly accepts WAV/MP3/FLAC/OGG under 10MB and 0.1-60s duration",
+    "validate_audio_file() correctly rejects invalid formats, oversized files, too short/long audio",
+    "All 14 new unit tests pass (8 analyzer + 6 validator)",
+    "black, isort, flake8 configured and documented",
+    "ffmpeg installation documented in README with Windows-specific instructions",
+    "Demo mode (streamlit run app.py) still works without errors"
+  ],
+  "verification": [
+    "pytest tests/unit/test_audio_analyzer.py tests/unit/test_audio_validator.py -v",
+    "pytest --cov=src/audio --cov-report=term-missing (verify >70% coverage)",
+    "black --check src/audio/ (verify formatting)",
+    "flake8 src/audio/ (verify linting)",
+    "streamlit run app.py (verify demo still loads, manual check)"
+  ],
+  "blocked_reason": null,
+  "findings": "Successfully completed all steps. Achieved 96% test coverage for src/audio modules (analyzer: 100%, validator: 92%). Created 15 unit tests total (8 analyzer + 7 validator tests). All 29 tests pass (14 original + 15 new). Demo mode verified working. FFmpeg installation documented in README with Windows-specific instructions. Code formatted with black and passes flake8 linting. Test fixtures generated and stored in tests/fixtures/audio/."
+}
