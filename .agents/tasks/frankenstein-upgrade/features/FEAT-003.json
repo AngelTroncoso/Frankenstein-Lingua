@@ -1,0 +1,52 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "FastAPI REST API with Authentication, Rate Limiting, and Core Endpoints. Implements production-ready REST API with 8+ endpoints for decode, translate, search, analyze, compare, interspecies routing. Includes JWT auth (optional), rate limiting with slowapi, OpenAPI documentation, Pydantic validation, and comprehensive error handling. Independent of previous FEATs.",
+  "status": "pending",
+  "steps": [
+    "1. Install dependencies: fastapi>=0.109.0, uvicorn[standard]>=0.27.0, pydantic>=2.5.0, slowapi>=0.1.9, python-jose[cryptography]>=3.3.0, passlib[bcrypt]>=1.7.4, python-multipart>=0.0.6. Add to requirements.txt.",
+    "2. Create src/api/main.py with FastAPI app initialization: app = FastAPI(title='Frankenstein Lingua API', version='2.0.0', description='Bioacoustic decoding and inter-species communication API'), add CORS middleware (allow all origins for hackathon, document production restrictions), add GZipMiddleware, add error handling middleware for 500/404/422 errors returning JSON {error, detail, status_code}.",
+    "3. Create src/api/routes/health.py with health endpoints: GET /health (returns {status: 'healthy', timestamp}), GET /ready (checks ChromaDB connection, returns {ready: bool, checks: {chromadb, models}}). Mount at app.include_router(health_router).",
+    "4. Create src/api/middleware/rate_limit.py using slowapi.Limiter: configure limiter with redis (or memory) backend, default limit '100/minute' per IP, endpoint-specific limits '10/minute' for /analyze (expensive), '50/minute' for /decode, '30/minute' for /translate. Add rate limit headers (X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset) to responses.",
+    "5. Create src/api/middleware/auth.py with optional JWT authentication: create_access_token(data: dict, expires_delta), verify_token(token: str), get_current_user(token: Annotated[str, Depends(oauth2_scheme)]). Make authentication optional (check if JWT_SECRET env var set). If not set, all endpoints work without auth (demo/hackathon mode).",
+    "6. Create Pydantic models in src/api/models.py: DecodeRequest (observation: str, csv_path: str | None, audio_file: UploadFile | None), DecodeResponse (species: str, patterns: list[dict], confidence: int, mode: str), TranslateRequest (observation: str, species: str | None), TranslateResponse (translation: str, confidence: int, evidence: str, disclaimer: str), SearchRequest (query: str, n_results: int = 5, filters: dict | None), SearchResponse (results: list[dict]), AnalyzeRequest (audio_file: UploadFile), AnalyzeResponse (features: dict, metrics: dict, spectrogram_data: dict), CompareRequest (species_list: list[str]), CompareResponse (comparison: dict, similarity_matrix: list[list[float]]), InterspeciesRequest (source_species: str, target_species: str, message: str), InterspeciesResponse (transposed_message: str, inteligibility: float, adapted_audio: str | None).",
+    "7. Create src/api/routes/decode.py with POST /api/v1/decode endpoint: accepts DecodeRequest, creates temp file for audio if provided, calls decoder_agent.decode() with StateGraph, returns DecodeResponse. Handles file upload with max 10MB size check. Rate limit: 50/minute.",
+    "8. Create src/api/routes/translate.py with POST /api/v1/translate endpoint: accepts TranslateRequest, calls translator_agent.translate() with LLMSelector, returns TranslateResponse. Rate limit: 30/minute.",
+    "9. Create src/api/routes/search.py with GET /api/v1/search endpoint: accepts query params (q: str, n: int = 5, familia: str | None, especie: str | None), calls RAGEngine.retrieve() with metadata filters, returns SearchResponse with matching patterns. Rate limit: 50/minute.",
+    "10. Create src/api/routes/analyze.py with POST /api/v1/analyze endpoint: accepts AnalyzeRequest with audio file, calls AudioAnalyzer.extract_features() and generate_mel_spectrogram(), returns AnalyzeResponse with MFCC, spectral features, spectrogram data (times, freqs, spec_db serialized as JSON). Rate limit: 10/minute (expensive).",
+    "11. Create src/api/routes/species.py with GET /api/v1/species/{name} endpoint: retrieves species profile from ChromaDB species_profiles collection, returns {especie, familia, perfiles_acusticos, patrones: list[dict]}. GET /api/v1/species endpoint returns list of all species. Rate limit: 100/minute.",
+    "12. Create src/api/routes/compare.py with POST /api/v1/compare endpoint: accepts CompareRequest with species_list (2-4 species), retrieves patterns for each from RAGEngine, computes cosine similarity between embeddings (using sentence_transformers embeddings), returns CompareResponse with similarity_matrix (NxN) and comparison summary. Rate limit: 20/minute.",
+    "13. Create src/api/routes/router.py with POST /api/v1/router/interspecies endpoint: accepts InterspeciesRequest, extracts semantic invariants (intention, valence, urgency) using LLMSelector, transposes to target species bioacoustic channel using PERFILES_ACUSTICOS mapping (frequency transposition, modulation type), returns InterspeciesResponse with adapted message and theoretical inteligibility score. Audio synthesis placeholder (return null for adapted_audio in this FEAT). Rate limit: 20/minute.",
+    "14. Mount all routers in src/api/main.py: app.include_router(decode_router, prefix='/api/v1', tags=['decode']), same for translate, search, analyze, species, compare, router. Add OpenAPI examples to each endpoint using openapi_examples parameter.",
+    "15. Create src/utils/logger.py with structured JSON logging: configure logging with format {timestamp, level, message, request_id, endpoint, duration_ms, status_code, error}. Add request_id middleware that generates UUID per request and injects into logger context. Configure log level from LOG_LEVEL env var (default INFO).",
+    "16. Write tests/integration/test_api_endpoints.py using FastAPI TestClient: test_health_endpoint (GET /health returns 200), test_ready_endpoint (GET /ready), test_decode_endpoint_text_only (POST /api/v1/decode with observation), test_decode_endpoint_with_audio (mock UploadFile), test_translate_endpoint (POST /api/v1/translate), test_search_endpoint (GET /api/v1/search?q=dolphin), test_analyze_endpoint_with_audio (POST /api/v1/analyze), test_species_get_one (GET /api/v1/species/delfín), test_species_list_all (GET /api/v1/species), test_compare_endpoint (POST /api/v1/compare with 2 species), test_interspecies_router_endpoint (POST /api/v1/router/interspecies), test_rate_limiting (send >100 requests, verify 429), test_authentication_optional (verify works without JWT_SECRET), test_invalid_audio_format_returns_422, test_oversized_audio_returns_413 (15 tests).",
+    "17. Add error handling tests in test_api_endpoints.py: test_decode_invalid_species, test_search_empty_query, test_analyze_no_audio_file, test_compare_too_many_species (>4), test_compare_invalid_species_name (5 tests).",
+    "18. Run uvicorn src.api.main:app --reload locally, verify server starts on http://localhost:8000, check /docs endpoint shows Swagger UI with all 13+ endpoints documented.",
+    "19. Test all endpoints manually using curl or Postman: curl http://localhost:8000/health, curl -X POST http://localhost:8000/api/v1/decode -H 'Content-Type: application/json' -d '{\"observation\": \"Un delfín silbando\"}', etc.",
+    "20. Run pytest tests/integration/test_api_endpoints.py -v --cov=src/api --cov-report=term-missing, verify >80% coverage on src/api/."
+  ],
+  "acceptance_criteria": [
+    "FastAPI app starts successfully with uvicorn src.api.main:app",
+    "OpenAPI documentation accessible at /docs with all endpoints, request/response schemas, and examples",
+    "13+ endpoints implemented and working: /health, /ready, /api/v1/decode, /translate, /search, /analyze, /species (list), /species/{name}, /compare, /router/interspecies",
+    "Rate limiting enforces limits: 429 response after exceeding, X-RateLimit-* headers present",
+    "Authentication optional: works without JWT_SECRET (demo mode), enforces JWT when JWT_SECRET set",
+    "Audio file upload handles WAV/MP3/FLAC, rejects >10MB files with 413, rejects invalid formats with 422",
+    "Error handling returns structured JSON errors {error, detail, status_code} for 400/404/422/500",
+    "CORS configured (all origins for hackathon)",
+    "Structured JSON logging with request_id tracking",
+    "20 integration tests pass covering all endpoints, rate limiting, auth, error cases",
+    "pytest coverage >80% on src/api/"
+  ],
+  "verification": [
+    "uvicorn src.api.main:app --reload (verify starts, no errors)",
+    "curl http://localhost:8000/health | jq (verify {status: healthy})",
+    "curl http://localhost:8000/docs (verify Swagger UI loads)",
+    "pytest tests/integration/test_api_endpoints.py -v",
+    "pytest --cov=src/api --cov-report=term-missing (verify >80%)",
+    "curl -X POST http://localhost:8000/api/v1/decode -H 'Content-Type: application/json' -d '{\"observation\": \"delfín silbando\"}' | jq (manual check response)",
+    "curl http://localhost:8000/api/v1/search?q=dolphin&n=3 | jq (manual check results)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

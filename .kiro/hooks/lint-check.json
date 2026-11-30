@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint Python Files",
+      "trigger": "PreToolUse",
+      "matcher": "fs_write|str_replace",
+      "action": {
+        "type": "agent",
+        "prompt": "Before writing Python code, ensure it follows PEP 8 standards: proper indentation (4 spaces), line length under 100 characters, type hints on functions, docstrings in Google format, and proper error handling. Use meaningful variable names and avoid magic numbers."
+      }
+    }
+  ]
+}

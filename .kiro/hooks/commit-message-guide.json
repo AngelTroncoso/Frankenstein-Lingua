@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Commit Message Standards",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "agent",
+        "prompt": "When creating git commits for Frankenstein-Lingua, use conventional commits format: type(scope): description. Types: feat, fix, docs, style, refactor, test, chore. Example: 'feat(audio): add real-time spectrogram generation' or 'fix(api): handle empty audio files gracefully'. Keep commits focused and atomic."
+      }
+    }
+  ]
+}

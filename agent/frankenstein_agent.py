@@ -21,7 +21,7 @@ ImagenFuente = Optional[Tuple[bytes, str]]
 class FrankensteinAgent:
     """Agente que traduce señales de seres vivos a lenguaje humano."""
     
-    def __init__(self, llm_provider: str = "demo", api_key: Optional[str] = None, model: Optional[str] = None):
+    def __init__(self, llm_provider: str = "demo", api_key: Optional[str] = None, model: Optional[str] = None, use_langgraph: bool = False):
         """
         Inicializa el agente.
         
@@ -29,10 +29,23 @@ class FrankensteinAgent:
             llm_provider: "openai", "mistral" o "demo" (modo sin API)
             api_key: Clave API del proveedor
             model: Modelo específico a usar
+            use_langgraph: Si True, usa el nuevo StateGraph multi-agente en lugar del flujo legacy
         """
         self.provider = llm_provider
         self.demo_mode = llm_provider == "demo"
         self.llm = None
+        self.use_langgraph = use_langgraph
+        self.graph = None
+        
+        # Initialize LangGraph if requested
+        if use_langgraph:
+            try:
+                from src.agents.state_graph import create_frankenstein_graph
+                self.graph = create_frankenstein_graph()
+                logger.info("LangGraph multi-agent workflow initialized")
+            except Exception as e:
+                logger.error(f"Failed to initialize LangGraph: {e}. Falling back to legacy mode.")
+                self.use_langgraph = False
         
         if not self.demo_mode:
             try:
@@ -92,6 +105,49 @@ class FrankensteinAgent:
         Returns:
             Diccionario con tipo, traducción, confianza, evidencia y disclaimer
         """
+        # Use LangGraph workflow if enabled
+        if self.use_langgraph and self.graph:
+            try:
+                initial_state = {
+                    'observation': observacion,
+                    'csv_path': csv_path,
+                    'audio_path': None,
+                    'species': '',
+                    'patterns': [],
+                    'confidence': 0,
+                    'audio_features': {},
+                    'translation': '',
+                    'embeddings': [],
+                    'analysis_metrics': {},
+                    'error': '',
+                    'mode': self.provider
+                }
+                
+                result = self.graph.invoke(initial_state)
+                
+                # Build evidencia from patterns
+                evidencia = []
+                for p in result.get('patterns', [])[:2]:
+                    evidencia.append(f"Patrón: {p['especie']} - {p['señal']} → {p['significado']} (Fuente: {p['fuente']})")
+                
+                return {
+                    'tipo_ser': result.get('species', 'unknown'),
+                    'traduccion': result.get('translation', ''),
+                    'confianza': result.get('confidence', 0),
+                    'evidencia': evidencia,
+                    'contexto_completo': {
+                        'patrones': result.get('patterns', []),
+                        'audio_features': result.get('audio_features', {}),
+                        'analysis_metrics': result.get('analysis_metrics', {})
+                    },
+                    'modo': "langgraph_" + result.get('mode', 'demo'),
+                    'disclaimer': self._generar_disclaimer()
+                }
+            except Exception as e:
+                logger.error(f"LangGraph workflow failed: {e}. Falling back to legacy mode.")
+                # Fall through to legacy mode
+        
+        # Legacy mode
         contexto = {}
         
         # Usar herramienta de sensores si se proporciona CSV

@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run Tests on Python File Save",
+      "trigger": "PostFileSave",
+      "matcher": "\\.py$",
+      "action": {
+        "type": "command",
+        "command": "cd Frankenstein-Lingua && python -m pytest tests/ -v --tb=short"
+      }
+    }
+  ]
+}

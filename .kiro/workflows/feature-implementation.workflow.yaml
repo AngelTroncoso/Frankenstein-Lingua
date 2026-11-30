@@ -1,0 +1,116 @@
+version: v1
+name: Feature Implementation Workflow
+description: Complete workflow for implementing new features with design, review, and testing
+
+inputs:
+  feature_name:
+    type: string
+    description: Name of the feature to implement
+    required: true
+  
+  feature_description:
+    type: string
+    description: Detailed description of the feature requirements
+    required: true
+  
+  priority:
+    type: string
+    description: Priority level (high, medium, low)
+    default: medium
+
+steps:
+  - id: design
+    name: Create Technical Design
+    agent: wf-design
+    prompt: |
+      Create a technical design document for the following feature:
+      
+      Feature: {{ inputs.feature_name }}
+      Description: {{ inputs.feature_description }}
+      Priority: {{ inputs.priority }}
+      
+      The design should include:
+      1. Architecture overview
+      2. Component breakdown
+      3. API contracts (if applicable)
+      4. Data models
+      5. UI/UX mockups (if applicable)
+      6. Testing strategy
+      7. Potential risks and mitigations
+      
+      Follow the project guidelines in .kiro/steering/project-guidelines.md
+    artifacts:
+      report: .agents/designs/{{ inputs.feature_name }}-design.md
+
+  - id: design_review
+    name: Review Technical Design
+    agent: wf-design-reviewer
+    dependsOn: [design]
+    prompt: |
+      Review the technical design for {{ inputs.feature_name }}.
+      
+      Check for:
+      - Alignment with existing architecture
+      - Completeness of specifications
+      - Potential technical debt
+      - Security considerations
+      - Performance implications
+      
+      If any HIGH or MEDIUM issues found, mark as rejected.
+    artifacts:
+      report: .agents/reviews/{{ inputs.feature_name }}-design-review.md
+
+  - id: implementation
+    name: Implement Feature
+    agent: wf-coder
+    dependsOn: [design_review]
+    prompt: |
+      Implement the feature: {{ inputs.feature_name }}
+      
+      Follow the approved design document at: .agents/designs/{{ inputs.feature_name }}-design.md
+      
+      Requirements:
+      1. Write clean, well-documented code with type hints
+      2. Follow the UI design system in .kiro/steering/ui-design-system.md
+      3. Add comprehensive tests (unit + integration)
+      4. Update relevant documentation
+      5. Ensure all tests pass
+      
+      Commit changes with conventional commit format.
+
+  - id: code_review
+    name: Review Implementation
+    agent: wf-code-reviewer
+    dependsOn: [implementation]
+    prompt: |
+      Review the implementation of {{ inputs.feature_name }}.
+      
+      Verify:
+      - Code quality and adherence to standards
+      - Test coverage (minimum 80%)
+      - Documentation completeness
+      - No breaking changes
+      - Security best practices
+      
+      Run all tests and verify they pass.
+    artifacts:
+      report: .agents/reviews/{{ inputs.feature_name }}-code-review.md
+      verdict: .agents/reviews/{{ inputs.feature_name }}-verdict.json
+
+  - id: integration
+    name: Integration Testing
+    agent: wf-coder
+    dependsOn: [code_review]
+    prompt: |
+      Perform integration testing for {{ inputs.feature_name }}.
+      
+      1. Test integration with existing features
+      2. Verify API endpoints (if applicable)
+      3. Test UI/UX flows end-to-end
+      4. Check performance benchmarks
+      5. Validate error handling
+      
+      Document any issues found and fix them.
+      Create a summary report of the integration test results.
+    artifacts:
+      report: .agents/tests/{{ inputs.feature_name }}-integration.md

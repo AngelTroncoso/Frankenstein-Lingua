@@ -1,0 +1,30 @@
+{
+  "project_type": "Python bioacoustic AI platform: Streamlit frontend + FastAPI backend, ChromaDB vector database, LangGraph multi-agent orchestration",
+  "language": "Python 3.11+",
+  "build_system": "pip with requirements.txt, no build step needed (interpreted Python)",
+  "test_framework": "pytest with pytest-cov for coverage, pytest-asyncio for async tests",
+  "build_command": "N/A (Python interpreted, no compilation)",
+  "test_command": "pytest -v (currently 14 tests passing in tests/test_agent.py and tests/test_tools.py)",
+  "verification_instructions": "Run pytest to verify all tests pass. For Streamlit: streamlit run app.py and manually verify UI loads. For FastAPI (after implementation): uvicorn src.api.main:app --reload and check /docs endpoint. For Docker: docker-compose up and verify all services healthy.",
+  "snapshot_or_generated_files": "null - no build artifacts or snapshots checked into git",
+  "environment_constraints": "Windows development environment. Demo mode must remain functional without API keys. Existing agent/ folder should remain until migration complete. Never break the working demo during incremental updates.",
+  "contribution_requirements": "From design review: maintain demo mode throughout, ensure >80% test coverage, verify all features work without API keys first, follow incremental delivery principle (working software at each stage), write tests as code is written not after",
+  "key_patterns": "Current codebase uses: (1) FrankensteinAgent class in agent/frankenstein_agent.py with demo_mode flag and LLM provider switching (OpenAI/Mistral/demo), (2) Tool functions in agent/tools.py (buscar_patrones, evaluar_sensores), (3) Bioacoustic profiles in agent/bioacoustics.py with PERFILES_ACUSTICOS dict, (4) Streamlit app.py with inyectar_estilos_futuristas() for glassmorphism UI, (5) Pattern data in data/patrones.json with familia/especie/señal/significado structure, (6) Tests use pytest with fixtures and demo mode, (7) Config in config.py with APP_CONFIG/LLM_CONFIG/CONFIDENCE_THRESHOLDS dicts",
+  "relevant_files": [
+    "app.py",
+    "agent/frankenstein_agent.py",
+    "agent/bioacoustics.py",
+    "agent/tools.py",
+    "data/patrones.json",
+    "tests/test_agent.py",
+    "tests/test_tools.py",
+    "config.py",
+    "requirements.txt",
+    ".env.example",
+    "docs/design/implementation_plan.md",
+    "docs/design/technical_specs.md",
+    "docs/design/api_specification.md",
+    "docs/design/database_schema.md"
+  ],
+  "directory_structure": "Root: app.py (Streamlit UI), config.py (config). agent/ contains legacy code (frankenstein_agent.py, bioacoustics.py, tools.py). src/ has empty subdirs with .gitkeep files ready for new code (agents/, api/, audio/, database/, embeddings/, models/, rag/, utils/). tests/ has test_agent.py and test_tools.py. data/ has patrones.json (20 bioacoustic patterns). docs/design/ has 5 design documents. docker/ and .github/workflows/ exist but only have .gitkeep files."
+}
